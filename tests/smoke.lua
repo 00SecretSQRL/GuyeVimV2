@@ -429,6 +429,64 @@ do
   end
 end
 
+do
+  local a = vim.api.nvim_create_buf(true, false)
+  local b = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_name(a, vim.fn.tempname() .. "-tab-one.txt")
+  vim.api.nvim_buf_set_name(b, vim.fn.tempname() .. "-tab-two.txt")
+  local columns = vim.o.columns
+  vim.o.columns = 240
+  local line = vim.api.nvim_eval_statusline(vim.o.tabline, { use_tabline = true, maxwidth = 240 }).str
+  vim.o.columns = columns
+  check("open files appear in top tabs", vim.o.showtabline == 2
+    and line:find("-tab-one.txt", 1, true) and line:find("-tab-two.txt", 1, true), line)
+  vim.api.nvim_buf_delete(a, {})
+  vim.api.nvim_buf_delete(b, {})
+end
+
+do
+  local fff = require("fff")
+  local files, grep = fff.find_files, fff.live_grep
+  local selected
+  fff.find_files = function() selected = "files" end
+  fff.live_grep = function() selected = "grep" end
+  local ok, err = pcall(function()
+    local starter = require("mini.starter")
+    starter.open()
+    local buf = vim.api.nvim_get_current_buf()
+    local lines = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+    for _, item in ipairs({ { "Find files", "files" }, { "Live grep", "grep" } }) do
+      local visible = lines:find(item[1], 1, true) ~= nil
+      check("starter shows " .. item[1], visible, lines)
+      if visible then
+        selected = nil
+        starter.set_query(item[1]:lower(), buf)
+        starter.eval_current_item(buf)
+        check("starter launches " .. item[1], selected == item[2], selected)
+      end
+    end
+    starter.close(buf)
+  end)
+  fff.find_files, fff.live_grep = files, grep
+  check("starter search fixture runs", ok, err)
+end
+
+do
+  local groups = {}
+  for _, clue in ipairs(MiniClue.config.clues) do
+    if clue.mode and clue.keys and clue.desc then
+      groups[clue.mode .. clue.keys:lower()] = clue.desc
+    end
+  end
+  for suffix, desc in pairs({ c = "Code", d = "Debug", f = "Find", h = "Git hunks", r = "Refactor",
+      u = "UI toggles", x = "Diagnostics", y = "Copy" }) do
+    check("Space group: " .. desc, groups["n<leader>" .. suffix] == desc)
+  end
+  check("visual Space group: Copy", groups["x<leader>y"] == "Copy")
+  check("file shortcut has clue", vim.fn.maparg("<leader>ff", "n", false, true).desc == "Find files")
+  check("grep shortcut has clue", vim.fn.maparg("<leader>fg", "n", false, true).desc == "Live grep")
+end
+
 -- end checks
 
 if #failures > 0 then

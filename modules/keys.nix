@@ -69,9 +69,68 @@ in
           { __raw = "require('mini.clue').gen_clues.registers()"; }
           { __raw = "require('mini.clue').gen_clues.windows()"; }
           { __raw = "require('mini.clue').gen_clues.z()"; }
+          {
+            mode = "n";
+            keys = "<Leader>c";
+            desc = "Code";
+          }
+          {
+            mode = "n";
+            keys = "<Leader>d";
+            desc = "Debug";
+          }
+          {
+            mode = "n";
+            keys = "<Leader>f";
+            desc = "Find";
+          }
+          {
+            mode = "n";
+            keys = "<Leader>h";
+            desc = "Git hunks";
+          }
+          {
+            mode = "n";
+            keys = "<Leader>r";
+            desc = "Refactor";
+          }
+          {
+            mode = "n";
+            keys = "<Leader>u";
+            desc = "UI toggles";
+          }
+          {
+            mode = "n";
+            keys = "<Leader>x";
+            desc = "Diagnostics";
+          }
+          {
+            mode = "n";
+            keys = "<Leader>y";
+            desc = "Copy";
+          }
+          {
+            mode = "x";
+            keys = "<Leader>y";
+            desc = "Copy";
+          }
         ];
       };
-      starter = { };
+      starter.items = [
+        {
+          name = "Find files";
+          section = "Search";
+          action.__raw = "function() require('lz.n').trigger_load('fff.nvim'); require('fff').find_files() end";
+        }
+        {
+          name = "Live grep";
+          section = "Search";
+          action.__raw = "function() require('lz.n').trigger_load('fff.nvim'); require('fff').live_grep() end";
+        }
+        { __raw = "require('mini.starter').sections.recent_files()"; }
+        { __raw = "require('mini.starter').sections.builtin_actions()"; }
+      ];
+      tabline.show_icons = false;
       # `s` stays native (substitute char), so surround lives under `gs`.
       surround.mappings = {
         add = "gsa";
