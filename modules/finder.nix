@@ -6,15 +6,15 @@ let
   # needs zig plus a long cargo build. Instead the Lua side comes from
   # unstable's recipe and the library is upstream's release binary (needs
   # glibc <= 2.30), pinned by hash.
-  releaseVersion = "0.10.3";
+  releaseVersion = "0.11.0";
   releases = {
     x86_64-linux = {
       triple = "x86_64-unknown-linux-gnu";
-      sha256 = "0db8aa653aa12ea8ea1778a6a5fa4129939af893dbd95afa19ca494d04185e3e";
+      sha256 = "63739c275a2efa8d433e066df4de18694bbe1374670a659f38b9aa8474f59b08";
     };
     aarch64-linux = {
       triple = "aarch64-unknown-linux-gnu";
-      sha256 = "07dcc28b28f1f1caa260a05c099188ee448b5595e0b19e89a38341d96aee3a27";
+      sha256 = "25faada2f7e99051a0eda4e6193db57344925f22e583c2875fc6c1d007d407c6";
     };
   };
   release =

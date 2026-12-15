@@ -2,7 +2,7 @@
   description = "Fast nixvim configuration";
 
   inputs = {
-    nixvim.url = "github:nix-community/nixvim/nixos-25.11";
+    nixvim.url = "github:nix-community/nixvim/nixos-26.11";
     nixpkgs.follows = "nixvim/nixpkgs";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };

@@ -268,9 +268,9 @@ do
   for _, t in ipairs(_G.MiniClue and MiniClue.config.triggers or {}) do
     has[t.keys] = true
   end
-  -- mini.clue stores triggers as raw key codes
+  -- older mini.clue stored triggers as raw key codes, newer keeps them as written
   for _, k in ipairs({ "<C-w>", "'", "`", '"' }) do
-    check("clue trigger " .. k, has[vim.keycode(k)] == true)
+    check("clue trigger " .. k, has[k] == true or has[vim.keycode(k)] == true)
   end
 end
 
@@ -286,8 +286,9 @@ do
   git("add", "f.txt")
   git("commit", "-qm", "i")
   vim.cmd("edit " .. vim.fn.fnameescape(dir .. "/f.txt"))
+  -- gitsigns sets its status dict before on_attach runs, so wait for the keys
   vim.wait(5000, function()
-    return vim.b.gitsigns_status_dict ~= nil
+    return vim.b.gitsigns_status_dict ~= nil and vim.fn.maparg("]h", "n", false, true).buffer == 1
   end, 50)
   check("gitsigns attached", vim.b.gitsigns_status_dict ~= nil)
   for _, k in ipairs({ "]h", "[h", "<leader>hs", "<leader>hr", "<leader>hp", "<leader>hb" }) do
