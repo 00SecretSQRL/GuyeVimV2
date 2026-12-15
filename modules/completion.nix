@@ -5,6 +5,10 @@
     package = config.nvimRust.unstable.vimPlugins.blink-cmp;
     settings = {
       keymap.preset = "default";
+      completion.documentation = {
+        auto_show = true;
+        auto_show_delay_ms = 200;
+      };
       fuzzy = {
         implementation = "rust";
         # The Nix package ships the library; never fetch binaries at runtime.

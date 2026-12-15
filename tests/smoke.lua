@@ -380,6 +380,13 @@ do
   end
 end
 
+do
+  local ok, docs = pcall(function()
+    return require("blink.cmp.config").completion.documentation
+  end)
+  check("blink docs auto_show", ok and type(docs) == "table" and docs.auto_show == true, vim.inspect(docs))
+end
+
 -- end checks
 
 if #failures > 0 then
