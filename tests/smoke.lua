@@ -318,6 +318,35 @@ for _, n in ipairs(notices) do
   end
 end
 
+-- 0.12 options adopted from the craftzdog review
+check("winborder rounded", vim.o.winborder == "rounded", vim.o.winborder)
+check("global statusline", vim.o.laststatus == 3, vim.o.laststatus)
+check("sidescrolloff", vim.o.sidescrolloff == 8, vim.o.sidescrolloff)
+check("folds start open", vim.o.foldlevel == 99, vim.o.foldlevel)
+do
+  -- virtual_text is `true` before the change, so guard the index
+  local vt = vim.diagnostic.config().virtual_text
+  check("diagnostic source if_many", type(vt) == "table" and vt.source == "if_many", vim.inspect(vt))
+end
+do
+  local f = vim.fn.tempname() .. ".rs"
+  vim.fn.writefile({ "fn main() {", "    let x = 1;", "}" }, f)
+  vim.cmd("edit " .. vim.fn.fnameescape(f))
+  vim.wait(200)
+  check("treesitter folds on rust", vim.wo.foldmethod == "expr" and vim.wo.foldexpr:find("treesitter") ~= nil,
+    vim.wo.foldmethod .. " " .. vim.wo.foldexpr)
+  -- huge buffers skip treesitter folds (they starve the event loop)
+  local big = vim.fn.tempname() .. ".rs"
+  local lines = {}
+  for i = 1, 10001 do
+    lines[i] = ("fn f%d() {}"):format(i)
+  end
+  vim.fn.writefile(lines, big)
+  vim.cmd("edit " .. vim.fn.fnameescape(big))
+  vim.wait(200)
+  check("no treesitter folds on huge buffer", vim.wo.foldmethod ~= "expr", vim.wo.foldmethod)
+end
+
 -- end checks
 
 if #failures > 0 then

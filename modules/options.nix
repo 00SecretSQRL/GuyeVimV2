@@ -54,6 +54,10 @@
     updatetime = 250;
     timeoutlen = 400;
     mouse = "a";
+    winborder = "rounded";
+    laststatus = 3;
+    sidescrolloff = 8;
+    foldlevel = 99;
   };
 
   clipboard.register = "unnamedplus";
@@ -134,7 +138,7 @@
   ];
 
   diagnostic.settings = {
-    virtual_text = true;
+    virtual_text.source = "if_many";
     severity_sort = true;
     float.border = "rounded";
   };

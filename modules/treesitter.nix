@@ -16,6 +16,12 @@ in
   plugins.treesitter = {
     enable = true;
     nixGrammars = false;
+    folding = {
+      enable = true;
+      # Fold levels for huge buffers block the event loop (async work like
+      # format-on-save then times out), so skip them there.
+      disable.__raw = "function(_, buf) return vim.api.nvim_buf_line_count(buf) > 10000 end";
+    };
     lazyLoad.settings.event = [
       "BufReadPost"
       "BufNewFile"
