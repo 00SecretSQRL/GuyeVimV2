@@ -387,6 +387,38 @@ do
   check("blink docs auto_show", ok and type(docs) == "table" and docs.auto_show == true, vim.inspect(docs))
 end
 
+do
+  local path_map = vim.fn.maparg("<leader>yf", "n", false, true)
+  local block_map = vim.fn.maparg("<leader>yc", "x", false, true)
+  check("yank path mapping", type(path_map.callback) == "function")
+  check("codeblock mapping", block_map.rhs ~= nil)
+  local got
+  local original = vim.fn.setreg
+  vim.fn.setreg = function(reg, val)
+    got = { reg, val }
+  end
+  local ok, err = pcall(function()
+    local f = vim.fn.tempname() .. ".rs"
+    vim.fn.writefile({ "fn a() {}", "fn b() {}", "fn c() {}" }, f)
+    vim.cmd("edit " .. vim.fn.fnameescape(f))
+    vim.api.nvim_win_set_cursor(0, { 2, 0 })
+    local name = vim.fn.expand("%:.")
+    if path_map.callback then
+      path_map.callback()
+    end
+    check("yank path value", got and got[1] == "+" and got[2] == name .. "#L2", vim.inspect(got))
+    got = nil
+    if block_map.rhs then
+      vim.cmd("normal! Vj")
+      vim.api.nvim_feedkeys((vim.g.mapleader or "\\") .. "yc", "mx", false)
+    end
+    local want = '```rust filename="' .. name .. '" line=2\nfn b() {}\nfn c() {}\n```'
+    check("codeblock value", got and got[1] == "+" and got[2] == want, vim.inspect(got))
+  end)
+  vim.fn.setreg = original
+  check("yank fixture runs", ok, err)
+end
+
 -- end checks
 
 if #failures > 0 then

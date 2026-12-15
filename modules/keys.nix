@@ -104,7 +104,63 @@ in
     ];
   };
 
+  # Loaded on first keypress; nothing runs at startup.
+  extraFiles."lua/nvim_rust/yank.lua".text = ''
+    local M = {}
+
+    local function name()
+      local n = vim.fn.expand("%:.")
+      if n == "" then
+        vim.notify("Buffer has no file name", vim.log.levels.WARN)
+      end
+      return n
+    end
+
+    -- Copy "relative/path#L<line>" for pasting into chats and agents.
+    function M.path()
+      local n = name()
+      if n == "" then
+        return
+      end
+      local ref = n .. "#L" .. vim.fn.line(".")
+      vim.fn.setreg("+", ref)
+      vim.notify("Copied " .. ref)
+    end
+
+    -- Copy the last visual selection as a fenced block tagged with file and line.
+    -- shortcut: a selection containing ``` breaks the fence; switch to a longer fence if that bites.
+    function M.codeblock()
+      local n = name()
+      if n == "" then
+        return
+      end
+      local s, e = vim.fn.line("'<"), vim.fn.line("'>")
+      local out = { ('```%s filename="%s" line=%d'):format(vim.bo.filetype, n, s) }
+      vim.list_extend(out, vim.api.nvim_buf_get_lines(0, s - 1, e, false))
+      table.insert(out, "```")
+      vim.fn.setreg("+", table.concat(out, "\n"))
+      vim.notify(("Copied %d lines as code block"):format(e - s + 1))
+    end
+
+    return M
+  '';
+
   keymaps = [
+    {
+      mode = "n";
+      key = "<leader>yf";
+      action.__raw = "function() require('nvim_rust.yank').path() end";
+      options.desc = "Copy path#Lline";
+    }
+    {
+      mode = "x";
+      key = "<leader>yc";
+      action = ":<C-u>lua require('nvim_rust.yank').codeblock()<CR>";
+      options = {
+        desc = "Copy selection as code block";
+        silent = true;
+      };
+    }
     (picker "<leader>o" "Document symbols" "MiniExtra.pickers.lsp({ scope = 'document_symbol' })")
     (picker "<leader>O" "Workspace symbols" "MiniExtra.pickers.lsp({ scope = 'workspace_symbol' })")
     (picker "<leader>fb" "Buffers" "MiniPick.builtin.buffers()")
