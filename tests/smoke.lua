@@ -347,6 +347,12 @@ do
   check("no treesitter folds on huge buffer", vim.wo.foldmethod ~= "expr", vim.wo.foldmethod)
 end
 
+do
+  -- querying a missing augroup raises, so pcall it
+  local ok, au = pcall(vim.api.nvim_get_autocmds, { event = "TextYankPost", group = "nvim_rust_yank" })
+  check("yank highlight autocmd", ok and #au == 1, ok and #au or au)
+end
+
 -- end checks
 
 if #failures > 0 then

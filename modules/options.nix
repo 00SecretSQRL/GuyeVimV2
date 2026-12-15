@@ -62,6 +62,16 @@
 
   clipboard.register = "unnamedplus";
 
+  autoGroups.nvim_rust_yank.clear = true;
+  autoCmd = [
+    {
+      event = "TextYankPost";
+      group = "nvim_rust_yank";
+      desc = "Highlight yanked text";
+      callback.__raw = "function() vim.hl.on_yank() end";
+    }
+  ];
+
   keymaps = [
     {
       mode = "n";
