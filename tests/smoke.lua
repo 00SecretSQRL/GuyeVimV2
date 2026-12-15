@@ -353,6 +353,33 @@ do
   check("yank highlight autocmd", ok and #au == 1, ok and #au or au)
 end
 
+do
+  local f = vim.fn.tempname() .. ".rs"
+  local unformatted = "fn main( ){let x=1;}"
+  vim.fn.writefile({ unformatted }, f)
+  local opened, err = pcall(vim.cmd, "edit " .. vim.fn.fnameescape(f))
+  check("format toggle fixture opens", opened, err)
+  if opened then
+    local m = vim.fn.maparg("<leader>uf", "n", false, true)
+    check("format toggle mapping", type(m.callback) == "function", vim.inspect(m))
+    check("format starts enabled for new buffer", not vim.b.disable_autoformat)
+    if m.callback then
+      local toggled, toggle_err = pcall(m.callback)
+      check("format toggle runs", toggled, toggle_err)
+    end
+    check("format toggle sets buffer flag", vim.b.disable_autoformat == true)
+    local wrote, write_err = pcall(vim.cmd, "write")
+    check("format toggle fixture writes", wrote, write_err)
+    check("toggle skips format on save", wrote and vim.fn.readfile(f)[1] == unformatted)
+    if m.callback then
+      local restored, restore_err = pcall(m.callback)
+      check("format toggle re-enables formatting", restored and not vim.b.disable_autoformat, restore_err)
+      local rewrote, rewrite_err = pcall(vim.cmd, "write")
+      check("re-enabled toggle formats on save", rewrote and vim.fn.readfile(f)[1] == "fn main() {", rewrite_err)
+    end
+  end
+end
+
 -- end checks
 
 if #failures > 0 then

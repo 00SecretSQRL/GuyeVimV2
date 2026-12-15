@@ -141,6 +141,17 @@
     }
     {
       mode = "n";
+      key = "<leader>uf";
+      action.__raw = ''
+        function()
+          vim.b.disable_autoformat = not vim.b.disable_autoformat
+          vim.notify("Format on save " .. (vim.b.disable_autoformat and "off" or "on") .. " for this buffer")
+        end
+      '';
+      options.desc = "Toggle format on save (buffer)";
+    }
+    {
+      mode = "n";
       key = "<leader>cf";
       action.__raw = "function() require('lz.n').trigger_load('conform.nvim'); require('conform').format({ lsp_format = 'fallback' }) end";
       options.desc = "Format buffer";
