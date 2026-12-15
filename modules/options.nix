@@ -19,6 +19,8 @@
         vim.opt[opt] = keep
       end
     end
+    -- Experimental in 0.12: core floating command line and messages.
+    require("vim._core.ui2").enable()
   '';
 
   globals = {
@@ -56,6 +58,7 @@
     mouse = "a";
     winborder = "rounded";
     laststatus = 3;
+    cmdheight = 0;
     sidescrolloff = 8;
     foldlevel = 99;
   };

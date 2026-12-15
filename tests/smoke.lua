@@ -429,6 +429,8 @@ do
   end
 end
 
+check("ui2 requested cmdheight 0", vim.o.cmdheight == 0, vim.o.cmdheight)
+
 -- end checks
 
 if #failures > 0 then
