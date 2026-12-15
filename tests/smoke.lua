@@ -419,6 +419,16 @@ do
   check("yank fixture runs", ok, err)
 end
 
+do
+  local m = vim.fn.maparg("<leader>uu", "n", false, true)
+  check("undotree mapping", type(m.callback) == "function", vim.inspect(m))
+  if m.callback then
+    local ok, err = pcall(m.callback)
+    check("undotree opens", ok, err)
+    check("Undotree command exists", vim.fn.exists(":Undotree") == 2)
+  end
+end
+
 -- end checks
 
 if #failures > 0 then

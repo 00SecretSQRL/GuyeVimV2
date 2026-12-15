@@ -156,6 +156,12 @@
       action.__raw = "function() require('lz.n').trigger_load('conform.nvim'); require('conform').format({ lsp_format = 'fallback' }) end";
       options.desc = "Format buffer";
     }
+    {
+      mode = "n";
+      key = "<leader>uu";
+      action.__raw = "function() vim.cmd.packadd('nvim.undotree'); vim.cmd.Undotree() end";
+      options.desc = "Undo tree";
+    }
   ];
 
   diagnostic.settings = {
