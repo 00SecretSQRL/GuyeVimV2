@@ -45,6 +45,18 @@ let
   ) { inherit rustPlatform; };
 in
 {
+  plugins.oil = {
+    enable = true;
+    settings.default_file_explorer = false;
+    lazyLoad.settings.keys = [
+      {
+        __unkeyed-1 = "<leader>-";
+        __unkeyed-2.__raw = "function() require('oil').open() end";
+        desc = "Open Oil file explorer";
+      }
+    ];
+  };
+
   plugins.fff = {
     enable = true;
     package = fff-nvim;

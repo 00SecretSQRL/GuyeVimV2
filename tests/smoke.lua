@@ -487,6 +487,19 @@ do
   check("grep shortcut has clue", vim.fn.maparg("<leader>fg", "n", false, true).desc == "Live grep")
 end
 
+do
+  check("plain - is not remapped", vim.fn.maparg("-", "n") == "")
+  check("Oil starts unloaded", package.loaded.oil == nil)
+  local ok, err = pcall(function()
+    vim.cmd("enew")
+    vim.api.nvim_feedkeys(vim.g.mapleader .. "-", "mx", false)
+    assert(vim.wait(1000, function()
+      return vim.bo.filetype == "oil"
+    end), "expected an Oil buffer, got " .. vim.bo.filetype)
+  end)
+  check("Space then - opens Oil", ok, err)
+end
+
 -- end checks
 
 if #failures > 0 then
