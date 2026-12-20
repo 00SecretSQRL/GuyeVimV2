@@ -20,9 +20,7 @@
     default = pkgs;
     defaultText = lib.literalExpression "pkgs";
     description = ''
-      Package set that provides the Rust-backed plugins (blink.cmp, and
-      fff.nvim's recipe and zig). Point this at a newer nixpkgs than the
-      base one; it needs `pkgs/applications/editors/vim/plugins/non-generated/fff-nvim`.
+      Package set that provides blink.cmp and fff.nvim.
     '';
   };
 }

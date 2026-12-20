@@ -32,7 +32,19 @@
         { lib, pkgs, ... }:
         {
           imports = [ ./modules ];
-          nvimRust.unstable = lib.mkDefault inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+          nvimRust.unstable =
+            lib.mkDefault
+              inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+
+          # Neovim 0.13 renamed its desktop entry; use the matching wrapper.
+          nixpkgs.overlays = [
+            (_: prev: {
+              inherit (inputs.nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system})
+                neovim-unwrapped
+                wrapNeovimUnstable
+                ;
+            })
+          ];
         };
 
       packages = forAllSystems (system: {

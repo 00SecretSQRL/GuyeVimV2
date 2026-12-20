@@ -20,7 +20,7 @@ As a module in your own nixvim:
 }
 ```
 
-`nvimRust.unstable` selects the nixpkgs that provides blink.cmp and the fff.nvim recipe and `zig`. The flake defaults it to its own `nixpkgs-unstable` input; override it to use yours.
+`nvimRust.unstable` selects the nixpkgs that provides blink.cmp and fff.nvim. The flake defaults it to its own `nixpkgs-unstable` input; override it to use yours.
 
 ## What is in it
 
@@ -72,6 +72,7 @@ docs/             design spec and implementation plan
 
 ## Notes
 
+- Neovim and its matching wrapper come from the locked unstable input (currently Neovim 0.13.0). If you override the Neovim package, use a wrapper compatible with that version.
 - Startup target is under 20 ms; `nix run .#bench` measures it.
-- fff.nvim is built from unstable's recipe on the stable toolchain (glibc ABI), so the first build compiles Rust and zig.
+- fff.nvim uses the stock package from the locked unstable input. The smoke test checks that its native library loads in Neovim.
 - `nix flake check` only sees git-tracked files; `git add` new files first.

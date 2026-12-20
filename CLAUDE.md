@@ -24,7 +24,7 @@ nix run .#bench -- 25                        # startup time (median/min of 25) a
 - Startup timing on this machine is noisy (±30 ms): compare variants with interleaved min-of-25 runs.
 - nvim-treesitter's `withPlugins` creates one pack dir per grammar; `modules/treesitter.nix` combines them into one dir. Do not revert it.
 - `performance.combinePlugins` fails to build (cannot write `doc/tags`); do not enable it.
-- fff.nvim is built from unstable's recipe with unstable's `zig` on the stable toolchain (glibc ABI). Unstable's prebuilt lib cannot load in the 25.11 Neovim.
+- fff.nvim uses unstable's stock package. After flake updates, the smoke test checks that its native backend still loads in stable Neovim.
 - blink.pairs is the stable 0.4.1; unstable's needs Neovim 0.12+.
 - mini.surround is under `gs*` because `s` must stay native. mini.pick/extra are set up lazily on first picker use.
 - Tests: `tests/smoke.lua` collects failures via `check(name, ok, detail)`; add new assertions before the `-- end checks` marker and watch them fail first.
