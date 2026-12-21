@@ -111,6 +111,12 @@
     }
     {
       mode = "n";
+      key = "<leader>mc";
+      action = ''<cmd>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<CR>'';
+      options.desc = "Clear multicursors";
+    }
+    {
+      mode = "n";
       key = "<leader>w";
       action = "<cmd>write<CR>";
       options.desc = "Save";
